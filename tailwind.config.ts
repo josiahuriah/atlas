@@ -15,6 +15,7 @@ const config: Config = {
         'sky-blue': '#EAF4FB',
         'near-black': '#111111',
         'mid-grey': '#888888',
+        sand: '#FAF6EE',
       },
       fontFamily: {
         montserrat: ['var(--font-montserrat)', 'sans-serif'],
@@ -24,6 +25,8 @@ const config: Config = {
         'gradient-shift': 'gradient-shift 8s ease infinite',
         'fade-up': 'fade-up 0.6s ease-out forwards',
         'slide-down': 'slide-down 0.3s ease-out forwards',
+        float: 'float 6s ease-in-out infinite',
+        'float-delayed': 'float 6s ease-in-out 3s infinite',
       },
       keyframes: {
         'gradient-shift': {
@@ -37,6 +40,10 @@ const config: Config = {
         'slide-down': {
           from: { opacity: '0', transform: 'translateY(-8px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
         },
       },
     },

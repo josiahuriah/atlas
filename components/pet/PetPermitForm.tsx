@@ -13,7 +13,6 @@ import {
   CheckCircle,
   AlertCircle,
   Loader2,
-  BookOpen,
   UploadCloud,
   FileText,
   X,
@@ -30,7 +29,9 @@ import { COUNTRIES, PRIORITY_COUNTRIES } from '@/lib/countries'
 import {
   PET_PERMIT_PLANS,
   PET_GUIDE_URL,
+  PLAN_SELECT_EVENT,
   formatMoney,
+  type PlanSelectDetail,
   type ServiceLevel,
 } from '@/lib/pet-permit'
 
@@ -180,6 +181,24 @@ export default function PetPermitForm() {
     setMinDate(d.toISOString().slice(0, 10))
   }, [])
 
+  // Preselect a plan from ?plan=… (e.g. links from the blog) or from CTAs on
+  // the landing page, which can also hand over an arrival date.
+  useEffect(() => {
+    const fromQuery = new URLSearchParams(window.location.search).get('plan')
+    if (fromQuery === 'standard' || fromQuery === 'expedited') setPlan(fromQuery)
+
+    const onSelect = (e: Event) => {
+      const { plan: p, arrivalDate } = (e as CustomEvent<PlanSelectDetail>).detail
+      setPlan(p)
+      if (arrivalDate) {
+        setData(prev => ({ ...prev, arrivalDate }))
+        setErrors(prev => ({ ...prev, arrivalDate: '' }))
+      }
+    }
+    window.addEventListener(PLAN_SELECT_EVENT, onSelect)
+    return () => window.removeEventListener(PLAN_SELECT_EVENT, onSelect)
+  }, [])
+
   const set = <K extends keyof FormData>(key: K, value: FormData[K]) => {
     setData(prev => ({ ...prev, [key]: value }))
     if (errors[key]) setErrors(prev => ({ ...prev, [key]: '' }))
@@ -281,22 +300,7 @@ export default function PetPermitForm() {
 
   return (
     <div ref={topRef} className="scroll-mt-32">
-      {/* Guide banner */}
-      <Link
-        href={PET_GUIDE_URL}
-        className="group flex items-center gap-4 bg-sky-blue rounded-xl px-5 py-4 mb-8 hover:bg-sky-blue/70 transition-colors"
-      >
-        <div className="w-10 h-10 rounded-lg bg-white flex items-center justify-center shrink-0">
-          <BookOpen className="w-5 h-5 text-ocean-blue" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-montserrat font-bold text-sm text-navy">First time bringing a pet in?</div>
-          <div className="font-inter text-xs text-near-black/60">
-            Read our step-by-step guide to importing a pet into The Bahamas before you apply.
-          </div>
-        </div>
-        <ArrowRight className="w-4 h-4 text-ocean-blue shrink-0 group-hover:translate-x-1 transition-transform" />
-      </Link>
+      <PlanSwitcher plan={plan} setPlan={setPlan} />
 
       <Stepper step={step} />
 
@@ -383,6 +387,51 @@ export default function PetPermitForm() {
             )}
           </button>
         )}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Plan switcher                                                       */
+/* ------------------------------------------------------------------ */
+
+function PlanSwitcher({ plan, setPlan }: { plan: ServiceLevel; setPlan: (p: ServiceLevel) => void }) {
+  const p = PET_PERMIT_PLANS[plan]
+  const Icon = plan === 'expedited' ? Zap : Clock
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-sky-blue rounded-xl px-4 py-3 mb-8">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-10 h-10 rounded-lg bg-navy flex items-center justify-center shrink-0">
+          <Icon className="w-5 h-5 text-gold" />
+        </div>
+        <div className="min-w-0">
+          <div className="font-montserrat font-bold text-[10px] uppercase tracking-[0.16em] text-ocean-blue">
+            Your service
+          </div>
+          <div className="font-montserrat font-bold text-sm text-navy">
+            {p.name} · {formatMoney(p.total)}
+            <span className="font-inter font-normal text-xs text-near-black/60 ml-1.5">
+              approved in {p.turnaround}
+            </span>
+          </div>
+        </div>
+      </div>
+      <div role="radiogroup" aria-label="Service level" className="inline-flex self-start sm:self-auto bg-white rounded-lg p-1 shrink-0">
+        {(['standard', 'expedited'] as const).map(id => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={plan === id}
+            onClick={() => setPlan(id)}
+            className={`px-3 py-1.5 rounded-md font-montserrat font-semibold text-xs transition-colors ${
+              plan === id ? 'bg-navy text-white' : 'text-navy/60 hover:text-navy'
+            }`}
+          >
+            {PET_PERMIT_PLANS[id].name}
+          </button>
+        ))}
       </div>
     </div>
   )
@@ -678,8 +727,8 @@ function StepTraveller({
         <div className="flex items-start gap-3 bg-amber-50 border-l-4 border-gold rounded-r-lg px-4 py-3 self-end">
           <Clock className="w-4 h-4 text-deep-gold shrink-0 mt-0.5" />
           <p className="font-inter text-xs leading-relaxed text-near-black/70">
-            Standard permits take <strong className="text-navy">5 business days</strong>. Arriving sooner? Choose{' '}
-            <strong className="text-navy">Expedited (24 hrs)</strong> on step 3.
+            Standard permits take <strong className="text-navy">5 business days</strong>. Arriving sooner? Switch to{' '}
+            <strong className="text-navy">Expedited (24 hrs)</strong> at the top of this form.
           </p>
         </div>
       </div>

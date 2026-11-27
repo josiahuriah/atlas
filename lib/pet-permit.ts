@@ -48,6 +48,30 @@ export const PET_PERMIT_PLANS: Record<ServiceLevel, PetPermitPlan> = {
 }
 
 export const formatMoney = (n: number) => `$${n.toFixed(2)}`
+/** Whole-dollar price for marketing copy, e.g. "$75". */
+export const formatPrice = (n: number) => `$${Math.round(n)}`
+
+/** Standard permit turnaround in business days (used by the timing checker). */
+export const STANDARD_BUSINESS_DAYS = 5
+
+export const PET_PHONE = '(242) 819-4311'
+export const PET_PHONE_HREF = 'tel:+12428194311'
+export const PET_WHATSAPP_URL =
+  'https://wa.me/12428194311?text=' +
+  encodeURIComponent('Hi Atlas Brokerage, I have a question about a pet permit.')
+
+/**
+ * Window event the landing page fires to preselect a plan (and optionally an
+ * arrival date) in the permit form, so CTAs further up the page carry the
+ * visitor's choice into the application.
+ */
+export const PLAN_SELECT_EVENT = 'pet-permit:select-plan'
+
+export interface PlanSelectDetail {
+  plan: ServiceLevel
+  /** yyyy-mm-dd */
+  arrivalDate?: string
+}
 
 /* ------------------------------------------------------------------ */
 /* BAHFSA veterinary requirements                                      */
